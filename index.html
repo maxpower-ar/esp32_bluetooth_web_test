@@ -53,7 +53,12 @@
                     }
                     // 'value' contiene el texto recibido. Lo mostramos.
                     // Lo acumulamos por si llegan fragmentos
+                    if (!value) continue; // Si no hay valor, continuar
+                    
+                    
                     receivedDataDiv.textContent = value;
+                     
+                    
                     console.log("Recibido:", value);
                 }
 
