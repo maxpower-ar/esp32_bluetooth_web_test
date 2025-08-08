@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prueba de Concepto ESP32 - Web Bluetooth</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+        #connectButton { font-size: 1.2em; padding: 10px 20px; }
+        #randomNumber { font-size: 3em; margin-top: 30px; color: #333; }
+        #status { margin-top: 20px; color: #666; }
+    </style>
+</head>
+<body>
+
+    <h1>Comunicación ESP32 y Página Web</h1>
+    <button id="connectButton">Conectar al ESP32</button>
+    <div id="randomNumber">Esperando datos...</div>
+    <div id="status"></div>
+
+    <script>
+        const connectButton = document.getElementById('connectButton');
+        const randomNumberDiv = document.getElementById('randomNumber');
+        const statusDiv = document.getElementById('status');
+
+        const serviceUuid = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+        const characteristicUuid = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+
+        let bleDevice;
+        let bleServer;
+        let bleService;
+        let randomNumberCharacteristic;
+
+        connectButton.addEventListener('click', async () => {
+            try {
+                statusDiv.textContent = 'Buscando dispositivos...';
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ services: [serviceUuid] }]
+                });
+
+                statusDiv.textContent = 'Conectando al dispositivo...';
+                bleServer = await bleDevice.gatt.connect();
+                statusDiv.textContent = 'Obteniendo servicio...';
+                bleService = await bleServer.getPrimaryService(serviceUuid);
+                statusDiv.textContent = 'Obteniendo característica...';
+                randomNumberCharacteristic = await bleService.getCharacteristic(characteristicUuid);
+                statusDiv.textContent = 'Suscribiéndose a notificaciones...';
+
+                await randomNumberCharacteristic.startNotifications();
+                randomNumberCharacteristic.addEventListener('characteristicvaluechanged', handleNotifications);
+                connectButton.disabled = true;
+                statusDiv.textContent = 'Conectado y escuchando.';
+
+            } catch (error) {
+                statusDiv.textContent = `Error: ${error}`;
+                console.error(error);
+            }
+        });
+
+        function handleNotifications(event) {
+            const value = event.target.value;
+            const decoder = new TextDecoder('utf-8');
+            const randomNumber = decoder.decode(value);
+            randomNumberDiv.textContent = randomNumber;
+            console.log('Número recibido:', randomNumber);
+        }
+    </script>
+</body>
+</html>```
+
+### Cómo Funciona
+
+1.  **El ESP32 como Servidor BLE:** El código de Arduino convierte al ESP32 en un dispositivo periférico Bluetooth que "anuncia" su presencia con un servicio específico. Este servicio contiene una "característica" que almacena el número aleatorio.
+2.  **La Página Web como Cliente BLE:** Tu navegador, a través del código JavaScript, busca dispositivos Bluetooth que ofrezcan el servicio específico definido por el UUID.
+3.  **Conexión y Suscripción:** Al hacer clic en el botón "Conectar al ESP32", el navegador mostrará una ventana emergente para que selecciones tu ESP32. Una vez conectado, el script se "suscribe" a la característica del número aleatorio.
+4.  **Notificaciones:** El ESP32, al ver que un dispositivo está conectado, comienza a enviar notificaciones cada vez que el valor de la característica cambia (en este caso, cada dos segundos con un nuevo número aleatorio).
+5.  **Visualización:** El código JavaScript de la página web recibe estas notificaciones, decodifica el valor y lo muestra en la pantalla.
