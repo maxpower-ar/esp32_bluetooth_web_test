@@ -1,72 +1,130 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Conexión ESP32 - Web Serial</title>
+    <title>Visualizador de Salto de Canguro</title>
+    <!-- Incluimos la librería Chart.js desde un CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
-        #connectButton { font-size: 1.2em; padding: 10px 20px; }
-        #receivedData { font-size: 3em; margin-top: 30px; color: #333; }
-        #status { margin-top: 20px; color: #666; }
+        body { font-family: sans-serif; text-align: center; margin-top: 20px; background-color: #f4f4f9; }
+        h1 { color: #333; }
+        #connectButton { font-size: 1.2em; padding: 10px 20px; margin-bottom: 20px; cursor: pointer; }
+        #chartContainer { width: 80%; max-width: 900px; margin: auto; }
+        #status { margin-top: 15px; color: #666; font-style: italic; }
     </style>
 </head>
 <body>
 
-    <h1>Conexión ESP32 y Página Web (vía Puerto Serie)</h1>
-    <button id="connectButton">Conectar al Puerto COM del ESP32</button>
-    <div id="receivedData">Esperando datos...</div>
-    <div id="status"></div>
+    <h1>Visualizador de Salto de Canguro</h1>
+    <button id="connectButton">Conectar al ESP32_Canguro</button>
+    
+    <div id="chartContainer">
+        <canvas id="jumpChart"></canvas>
+    </div>
+
+    <div id="status">Desconectado.</div>
 
     <script>
         const connectButton = document.getElementById('connectButton');
-        const receivedDataDiv = document.getElementById('receivedData');
         const statusDiv = document.getElementById('status');
+        const ctx = document.getElementById('jumpChart').getContext('2d');
 
+        let jumpChart;
+        const MAX_DATA_POINTS = 50; // Puntos a mostrar en la gráfica antes de empezar a borrar los antiguos
+
+        // --- 1. Función para configurar la gráfica ---
+        function setupChart() {
+            jumpChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [], // Eje X (tiempo/puntos de datos)
+                    datasets: [{
+                        label: 'Altura del Salto',
+                        data: [], // Eje Y (altura recibida)
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 2,
+                        tension: 0.1, // Suaviza la línea
+                        fill: true
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 105 // Un poco más de 100 para que se vea bien
+                        }
+                    },
+                    animation: {
+                        duration: 0 // Desactivar animación para una sensación más "en vivo"
+                    }
+                }
+            });
+        }
+
+        // --- 2. Función para añadir datos a la gráfica ---
+        let dataCounter = 0;
+        function addDataToChart(value) {
+            // Añadir el nuevo dato
+            jumpChart.data.labels.push(dataCounter++);
+            jumpChart.data.datasets[0].data.push(value);
+
+            // Mantener la gráfica limpia borrando datos antiguos (efecto de ventana deslizante)
+            if (jumpChart.data.labels.length > MAX_DATA_POINTS) {
+                jumpChart.data.labels.shift();
+                jumpChart.data.datasets[0].data.shift();
+            }
+
+            // Actualizar la gráfica para que se redibuje
+            jumpChart.update();
+        }
+
+        // --- 3. Lógica de Conexión Web Serial ---
         connectButton.addEventListener('click', async () => {
-            // Verificar si el navegador soporta Web Serial
             if (!("serial" in navigator)) {
                 statusDiv.textContent = "Error: Tu navegador no soporta la API de Web Serial.";
                 return;
             }
 
             try {
-                // Pedir al usuario que seleccione un puerto COM
                 const port = await navigator.serial.requestPort();
                 statusDiv.textContent = "Abriendo puerto...";
-                
-                // Abrir el puerto con una velocidad (baud rate). 115200 es común.
                 await port.open({ baudRate: 115200 });
-                statusDiv.textContent = "Puerto abierto. Escuchando...";
+                statusDiv.textContent = "Conectado y escuchando al canguro...";
                 connectButton.disabled = true;
 
-                // Configurar un decodificador para convertir los datos de bytes a texto
+                // Bucle de lectura
                 const textDecoder = new TextDecoderStream();
                 const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
                 const reader = textDecoder.readable.getReader();
 
-                // Bucle infinito para leer los datos que llegan
+                let lineBuffer = '';
                 while (true) {
                     const { value, done } = await reader.read();
                     if (done) {
-                        // El lector se cerró, salir del bucle
                         reader.releaseLock();
                         break;
                     }
-                    // 'value' contiene el texto recibido. Lo mostramos.
-                    // Lo acumulamos por si llegan fragmentos
-                    if (!value) continue; // Si no hay valor, continuar
                     
-                    
-                    receivedDataDiv.textContent = value;
-                     
-                    
-                    console.log("Recibido:", value);
-                }
+                    lineBuffer += value;
+                    let lines = lineBuffer.split('\n');
+                    lineBuffer = lines.pop(); // Guardar el último trozo incompleto
 
+                    lines.forEach(line => {
+                        const altura = parseInt(line.trim());
+                        if (!isNaN(altura)) {
+                            addDataToChart(altura);
+                        }
+                    });
+                }
             } catch (error) {
                 statusDiv.textContent = `Error: ${error.message}`;
                 console.error(error);
+                connectButton.disabled = false;
             }
         });
+        
+        // Iniciar la gráfica vacía cuando la página carga
+        window.onload = setupChart;
     </script>
 </body>
 </html>
