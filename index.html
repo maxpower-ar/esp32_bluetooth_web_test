@@ -1,58 +1,270 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rana Saltarina v4 (Seguimiento de Progreso)</title>
+    <title>Rana Saltarina v9.4 (Mensajes Aleatorios)</title>
     <style>
-        /* Estilos generales (sin cambios) */
-        body { margin: 0; padding: 0; background: linear-gradient(to bottom, #87CEEB, #4682B4); font-family: 'Arial Black', Arial, sans-serif; overflow: hidden; }
-        canvas { display: block; background: linear-gradient(to bottom, #FFE4B5 0%, #87CEEB 20%, #4682B4 50%, #1E90FF 80%, #006994 100%); }
-        .ui, .controls, .game-over { text-shadow: 2px 2px 4px rgba(0,0,0,0.8); background: rgba(0,0,0,0.3); padding: 15px 20px; border-radius: 15px; backdrop-filter: blur(5px); border: 2px solid rgba(255,255,255,0.2); z-index: 10; position: absolute; }
-        .ui { top: 20px; left: 20px; color: white; font-size: 24px; }
-        .controls { bottom: 20px; left: 20px; color: white; font-size: 18px; }
-        .game-over { top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 32px; text-align: center; display: none; }
-        
-        /* Estilos de Login (con botón nuevo) */
-        #loginScreen, #historyScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(8px); }
-        .box-container { background: rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 20px; text-align: center; color: white; border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
-        .box-container h1 { margin-top: 0; font-size: 3em; text-shadow: 3px 3px 6px #000; }
-        .box-container input { font-size: 1.5em; padding: 10px; border-radius: 10px; border: 2px solid #ddd; text-align: center; margin-top: 20px; }
-        .box-container button { font-size: 1.5em; padding: 10px 30px; border-radius: 10px; border: none; color: white; cursor: pointer; margin-top: 20px; font-weight: bold; }
-        #playButton { background-color: #4CAF50; }
-        #historyButton { background-color: #008CBA; font-size: 1.2em; }
+        /* Estilos generales */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB, #4682B4);
+            font-family: 'Arial Black', Arial, sans-serif;
+            overflow: hidden;
+        }
 
-        /* --- NUEVOS ESTILOS PARA LA PANTALLA DE HISTORIAL --- */
-        #historyScreen { display: none; /* Oculto por defecto */ }
-        .history-box { max-height: 80%; width: 70%; max-width: 800px; overflow-y: auto; }
-        .history-box table { width: 100%; border-collapse: collapse; }
-        .history-box th, .history-box td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.3); }
-        .history-box th { background-color: rgba(0,0,0,0.3); font-size: 1.2em; }
-        .history-box .close-button { position: absolute; top: 20px; right: 30px; font-size: 2em; color: white; cursor: pointer; }
-        
-        /* Ocultar el juego al principio */
-        #gameContainer { display: none; }
+        canvas {
+            display: block;
+            background: linear-gradient(to bottom, #FFE4B5 0%, #87CEEB 20%, #4682B4 50%, #1E90FF 80%, #006994 100%);
+        }
+
+        .ui,
+        .controls,
+        .game-over {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            z-index: 10;
+            position: absolute;
+        }
+
+        .ui {
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .controls {
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .game-over {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 32px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Estilos de Login y Historial */
+        #loginScreen,
+        #historyScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .box-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .box-container h1 {
+            margin-top: 0;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px #000;
+        }
+
+        .box-container input {
+            font-size: 1.5em;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .box-container button {
+            font-size: 1.5em;
+            padding: 10px 30px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        #playButton {
+            background-color: #4CAF50;
+        }
+
+        #historyButton {
+            background-color: #008CBA;
+            font-size: 1.2em;
+        }
+
+        #historyScreen {
+            display: none;
+        }
+
+        .history-box {
+            max-height: 80%;
+            width: 70%;
+            max-width: 800px;
+            overflow-y: auto;
+        }
+
+        .history-box table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-box th,
+        .history-box td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .history-box th {
+            background-color: rgba(0, 0, 0, 0.3);
+            font-size: 1.2em;
+        }
+
+        .history-box .close-button {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2em;
+            color: white;
+            cursor: pointer;
+        }
+
+        #gameContainer {
+            display: none;
+        }
+
+        /* Estilo para el cartel de "¡Ahora!" */
+        .jump-prompt {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 7em;
+            color: #FFD700;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8);
+            z-index: 50;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Estilo para el mensaje de fallo */
+        .fail-prompt {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            /* Para que el texto largo se ajuste */
+            text-align: center;
+            font-size: 4.5em;
+            /* Ligeramente más pequeño para que quepan las frases */
+            color: #FF4136;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8);
+            z-index: 50;
+            display: none;
+        }
+
+
+        /* Estilos Mejorados para los botones en el juego */
+        .controls button {
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Arial Black', Arial, sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .controls button:hover {
+            transform: scale(1.05);
+        }
+
+        .controls button:active {
+            transform: scale(1);
+        }
+
+        #connectButton {
+            font-size: 16px;
+            padding: 12px 25px;
+            background-color: #1E90FF;
+            margin-top: 10px;
+        }
+
+        #connectButton:hover {
+            background-color: #41A0FF;
+        }
+
+        #logoutButton {
+            font-size: 14px;
+            padding: 8px 15px;
+            background-color: rgba(70, 130, 180, 0.8);
+            border-color: rgba(255, 255, 255, 0.3);
+            margin-top: 15px;
+        }
+
+        #logoutButton:hover {
+            background-color: rgba(90, 150, 200, 0.9);
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- --- PANTALLA DE LOGIN --- -->
+    <!-- PANTALLA DE LOGIN -->
     <div id="loginScreen">
         <div class="box-container">
             <h1>Rana Saltarina</h1>
-            <p style="font-size: 1.2em;">Introduce tu nombre para jugar</p>
-            <input type="text" id="playerNameInput" placeholder="Nombre del Jugador">
-            <br>
-            <button id="playButton">¡A Jugar!</button>
-            <br>
-            <button id="historyButton">Ver Historial de Sesiones</button>
+            <p style="font-size: 1.2em;">Introduce tu nombre para jugar</p><input type="text" id="playerNameInput"
+                placeholder="Nombre del Jugador"><br><button id="playButton">¡A Jugar!</button><br><button
+                id="historyButton">Ver Historial de Sesiones</button>
         </div>
     </div>
 
-    <!-- --- PANTALLA DE HISTORIAL --- -->
+    <!-- PANTALLA DE HISTORIAL -->
     <div id="historyScreen">
-        <div class="box-container history-box">
-            <span class="close-button" id="closeHistoryButton">&times;</span>
+        <div class="box-container history-box"><span class="close-button" id="closeHistoryButton">&times;</span>
             <h1>Historial de Ejercicios</h1>
             <table>
                 <thead>
@@ -63,16 +275,16 @@
                         <th>Fallos</th>
                     </tr>
                 </thead>
-                <tbody id="historyTableBody">
-                    <!-- Las filas se insertarán aquí con JavaScript -->
-                </tbody>
+                <tbody id="historyTableBody"></tbody>
             </table>
         </div>
     </div>
 
-    <!-- --- CONTENEDOR DEL JUEGO (inicialmente oculto) --- -->
+    <!-- CONTENEDOR DEL JUEGO -->
     <div id="gameContainer">
-        <!-- El resto del HTML del juego va aquí (UI, Controles, Canvas) -->
+        <div class="jump-prompt" id="jumpPrompt">¡Ahora!</div>
+        <div class="fail-prompt" id="failPrompt"></div>
+
         <div class="ui">
             <div id="playerInfo">Jugador: <span id="playerName">--</span></div>
             <div>Mejor Puntuación: <span id="highScore">0</span></div>
@@ -82,157 +294,207 @@
         </div>
         <div class="controls">
             <div id="connectionStatus">Conecta tu ESP32 para jugar</div>
-            <div id="sensorDisplay" style="font-size: 20px; font-weight: bold; margin-top: 10px;">L: -- | R: --</div>
-            <button id="connectButton">Conectar Controlador</button><br>
-            <button id="logoutButton" style="font-size: 14px; padding: 5px 10px; margin-top: 10px; cursor: pointer;">Cambiar Jugador</button>
+            <div id="sensorDisplay" style="font-size: 20px; font-weight: bold; margin-top: 10px;">Movimiento: --</div>
+            <button id="connectButton">Conectar Controlador (BLE)</button><br><button id="logoutButton">Cambiar
+                Jugador</button>
         </div>
-        <div class="game-over" id="gameOver"><div id="gameOverText"></div><div style="font-size: 18px; margin-top: 20px;">Presiona Enter para jugar de nuevo</div></div>
+        <div class="game-over" id="gameOver">
+            <div id="gameOverText"></div>
+            <div style="font-size: 18px; margin-top: 20px;">Presiona Enter para jugar de nuevo</div>
+        </div>
         <canvas id="gameCanvas"></canvas>
     </div>
 
     <script>
-        // --- TODO EL CÓDIGO DEL JUEGO (RANA, NENÚFARES, ETC.) ES EL MISMO ---
-        // (Omitido por brevedad, pero debe estar aquí)
-        const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d'); function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; } resizeCanvas(); window.addEventListener('resize', resizeCanvas); let gameState = { successJumps: 0, totalJumps: 0, failedJumps: 0, gameOver: false, victory: false, maxFailures: 8, winCondition: 25, highScore: 0 }; let frog = { x: canvas.width / 2, y: canvas.height - 200, width: 40, height: 30, jumping: false, jumpHeight: 0, jumpSpeed: 0, onPad: true, currentPadIndex: 0 }; let pads = []; const padWidth = 80; const padHeight = 20; const padDistance = 200; function initPads() { pads = []; for (let i = 0; i < 50; i++) { pads.push({ x: (canvas.width / 2) + (i * padDistance), y: canvas.height - 150, width: padWidth, height: padHeight }); } } function drawFrog() { const x = frog.x; const y = frog.y - frog.jumpHeight; if (frog.jumpHeight > 0) { ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; const shadowSize = Math.max(20, 40 - frog.jumpHeight * 0.3); ctx.beginPath(); ctx.ellipse(x, frog.y + 10, shadowSize, shadowSize * 0.5, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.ellipse(x, y, frog.width/2, frog.height/2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#32CD32'; ctx.beginPath(); ctx.ellipse(x, y - 3, frog.width/2 - 5, frog.height/2 - 5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#006400'; ctx.beginPath(); ctx.ellipse(x - 8, y - 2, 4, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 8, y - 2, 4, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + 5, 3, 2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x - 12, y - frog.height/2 - 5, 8, 10, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 12, y - frog.height/2 - 5, 8, 10, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(x - 12, y - frog.height/2 - 3, 5, 6, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 12, y - frog.height/2 - 3, 5, 6, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x - 10, y - frog.height/2 - 5, 2, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 14, y - frog.height/2 - 5, 2, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#006400'; ctx.beginPath(); ctx.ellipse(x, y + 8, 6, 2, 0, 0, 2 * Math.PI); ctx.fill(); } function drawPads() { pads.forEach((pad, index) => { const x = pad.x; const y = pad.y; ctx.fillStyle = 'rgba(0, 100, 0, 0.4)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 8, pad.width/2, pad.height/2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.ellipse(x, y, pad.width/2 + 5, pad.height/2 + 5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#32CD32'; ctx.beginPath(); ctx.ellipse(x, y, pad.width/2, pad.height/2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.moveTo(x, y - pad.height/2); ctx.lineTo(x + pad.width/4, y); ctx.lineTo(x, y + pad.height/2); ctx.fill(); ctx.strokeStyle = '#228B22'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - pad.width/3, y - pad.height/4); ctx.lineTo(x + pad.width/3, y + pad.height/4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - pad.width/3, y + pad.height/4); ctx.lineTo(x + pad.width/3, y - pad.height/4); ctx.stroke(); ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.beginPath(); ctx.ellipse(x - pad.width/4, y - pad.height/4, pad.width/6, pad.height/6, 0, 0, 2 * Math.PI); ctx.fill(); }); } function drawWater() { const waterLevel = canvas.height - 100; const gradient = ctx.createLinearGradient(0, waterLevel, 0, canvas.height); gradient.addColorStop(0, '#1E90FF'); gradient.addColorStop(0.5, '#4169E1'); gradient.addColorStop(1, '#191970'); ctx.fillStyle = gradient; ctx.fillRect(0, waterLevel, canvas.width, canvas.height - waterLevel); const time = Date.now() * 0.003; ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'; for (let i = 0; i < canvas.width; i += 40) { const waveHeight = Math.sin(time + i * 0.01) * 8; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight, 20, 4, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; for (let i = 20; i < canvas.width; i += 60) { const waveHeight = Math.sin(time * 1.5 + i * 0.008) * 5; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight + 15, 15, 3, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.2)'; for (let i = 10; i < canvas.width; i += 80) { const waveHeight = Math.sin(time * 2 + i * 0.012) * 3; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight + 25, 10, 2, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; for (let i = 0; i < canvas.width; i += 100) { const reflectionHeight = Math.sin(time * 0.5 + i * 0.005) * 12; ctx.beginPath(); ctx.ellipse(i + 50, waterLevel + reflectionHeight + 40, 30, 8, 0, 0, 2 * Math.PI); ctx.fill(); } } function jump(height) { if (frog.jumping || gameState.gameOver) return; gameState.totalJumps++; frog.jumping = true; frog.onPad = false; let success = false; let targetX = frog.x; if (height === 'high') { success = true; gameState.successJumps++; const nextPadX = pads[frog.currentPadIndex + 1].x; targetX = nextPadX; } else { success = false; gameState.failedJumps++; const nextPadX = pads[frog.currentPadIndex + 1].x; targetX = frog.x + (nextPadX - frog.x) * 0.7; } const jumpDuration = success ? 600 : 800; const startTime = Date.now(); const waterLevel = canvas.height - 100; const startX = frog.x; function animateJump() { const elapsed = Date.now() - startTime; const progress = elapsed / jumpDuration; if (progress >= 1) { frog.jumping = false; if (success) { frog.currentPadIndex++; frog.onPad = true; frog.jumpHeight = 0; const centerX = canvas.width / 2; const offsetToCenter = targetX - centerX; animatePadsMovement(offsetToCenter); if (gameState.successJumps >= gameState.winCondition) { setTimeout(() => endGame(true), 400); } } else { frog.jumpHeight = 0; frog.y = waterLevel + 50; setTimeout(() => { const currentPadX = pads[frog.currentPadIndex].x; const centerX = canvas.width / 2; const offsetToCenter = currentPadX - centerX; animatePadsMovementForReturn(offsetToCenter); }, 1000); } } else { const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; frog.x = startX + (targetX - startX) * easedProgress; if (success) { frog.jumpHeight = Math.sin(progress * Math.PI) * 120; } else { if (progress < 0.6) { frog.jumpHeight = Math.sin(progress / 0.6 * Math.PI) * 60; } else { const fallProgress = (progress - 0.6) / 0.4; frog.jumpHeight = 0; frog.y = canvas.height - 200 + (waterLevel - canvas.height + 250) * fallProgress; } } requestAnimationFrame(animateJump); } } animateJump(); updateUI(); } function animatePadsMovement(offsetToMove) { const moveDuration = 300; const startTime = Date.now(); const startPositions = pads.map(pad => pad.x); const centerX = canvas.width / 2; const frogStartX = frog.x; function movePads() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / moveDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; pads.forEach((pad, index) => { pad.x = startPositions[index] - (offsetToMove * easedProgress); }); frog.x = frogStartX - (offsetToMove * easedProgress); if (progress >= 1) { frog.x = centerX; } if (progress < 1) { requestAnimationFrame(movePads); } } movePads(); } function animatePadsMovementForReturn(offsetToMove) { const moveDuration = 300; const startTime = Date.now(); const startPositions = pads.map(pad => pad.x); function movePads() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / moveDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; pads.forEach((pad, index) => { pad.x = startPositions[index] - (offsetToMove * easedProgress); }); if (progress >= 1) { animateFrogReturn(); } if (progress < 1) { requestAnimationFrame(movePads); } } movePads(); } function animateFrogReturn() { const returnDuration = 400; const startTime = Date.now(); const startY = frog.y; const startX = frog.x; const targetY = canvas.height - 200; const targetX = canvas.width / 2; function returnFrog() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / returnDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; frog.y = startY + (targetY - startY) * easedProgress; frog.x = startX + (targetX - startX) * easedProgress; if (progress >= 1) { frog.onPad = true; frog.x = targetX; frog.y = targetY; if (gameState.failedJumps >= gameState.maxFailures) { endGame(false); } } else { requestAnimationFrame(returnFrog); } } returnFrog(); }
-        
-        // --- NUEVA LÓGICA DE JUGADOR Y GUARDADO DE SESIONES ---
+        // --- DECLARACIÓN DE ELEMENTOS Y VARIABLES GLOBALES ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const jumpPrompt = document.getElementById('jumpPrompt');
+        const failPrompt = document.getElementById('failPrompt');
+        let gameState = { successJumps: 0, totalJumps: 0, failedJumps: 0, gameOver: false, victory: false, maxFailures: 8, winCondition: 25, highScore: 0 };
+        let frog = { x: 0, y: 0, width: 40, height: 30, jumping: false, jumpHeight: 0, onPad: true, currentPadIndex: 0 };
+        let pads = [];
         let currentPlayerName = null;
         const PLAYER_PROFILES_KEY = 'froggerPlayerProfiles';
         const SESSION_HISTORY_KEY = 'froggerSessionHistory';
 
-        function loadPlayerProfile(playerName) {
-            const profilesString = localStorage.getItem(PLAYER_PROFILES_KEY);
-            let profiles = profilesString ? JSON.parse(profilesString) : {};
-            if (!profiles[playerName]) {
-                profiles[playerName] = { highScore: 0 };
-            }
-            gameState.highScore = profiles[playerName].highScore;
-        }
+        // --- LÓGICA DE DIBUJO Y ANIMACIÓN (Sin cambios) ---
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        function initPads() { pads = []; for (let i = 0; i < 50; i++) { pads.push({ x: (canvas.width / 2) + (i * 200), y: canvas.height - 150, width: 80, height: 20 }); } }
+        function drawFrog() { const x = frog.x; const y = frog.y - frog.jumpHeight; if (frog.jumpHeight > 0) { ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; const shadowSize = Math.max(20, 40 - frog.jumpHeight * 0.3); ctx.beginPath(); ctx.ellipse(x, frog.y + 10, shadowSize, shadowSize * 0.5, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.ellipse(x, y, frog.width / 2, frog.height / 2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#32CD32'; ctx.beginPath(); ctx.ellipse(x, y - 3, frog.width / 2 - 5, frog.height / 2 - 5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#006400'; ctx.beginPath(); ctx.ellipse(x - 8, y - 2, 4, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 8, y - 2, 4, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + 5, 3, 2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x - 12, y - frog.height / 2 - 5, 8, 10, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 12, y - frog.height / 2 - 5, 8, 10, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(x - 12, y - frog.height / 2 - 3, 5, 6, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 12, y - frog.height / 2 - 3, 5, 6, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(x - 10, y - frog.height / 2 - 5, 2, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 14, y - frog.height / 2 - 5, 2, 3, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#006400'; ctx.beginPath(); ctx.ellipse(x, y + 8, 6, 2, 0, 0, 2 * Math.PI); ctx.fill(); }
+        function drawPads() { pads.forEach(pad => { const x = pad.x; const y = pad.y; ctx.fillStyle = 'rgba(0, 100, 0, 0.4)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 8, pad.width / 2, pad.height / 2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.ellipse(x, y, pad.width / 2 + 5, pad.height / 2 + 5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#32CD32'; ctx.beginPath(); ctx.ellipse(x, y, pad.width / 2, pad.height / 2, 0, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#228B22'; ctx.beginPath(); ctx.moveTo(x, y - pad.height / 2); ctx.lineTo(x + pad.width / 4, y); ctx.lineTo(x, y + pad.height / 2); ctx.fill(); ctx.strokeStyle = '#228B22'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - pad.width / 3, y - pad.height / 4); ctx.lineTo(x + pad.width / 3, y + pad.height / 4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - pad.width / 3, y + pad.height / 4); ctx.lineTo(x + pad.width / 3, y - pad.height / 4); ctx.stroke(); ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; ctx.beginPath(); ctx.ellipse(x - pad.width / 4, y - pad.height / 4, pad.width / 6, pad.height / 6, 0, 0, 2 * Math.PI); ctx.fill(); }); }
+        function drawWater() { const waterLevel = canvas.height - 100; const gradient = ctx.createLinearGradient(0, waterLevel, 0, canvas.height); gradient.addColorStop(0, '#1E90FF'); gradient.addColorStop(0.5, '#4169E1'); gradient.addColorStop(1, '#191970'); ctx.fillStyle = gradient; ctx.fillRect(0, waterLevel, canvas.width, canvas.height - waterLevel); const time = Date.now() * 0.003; ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'; for (let i = 0; i < canvas.width; i += 40) { const waveHeight = Math.sin(time + i * 0.01) * 8; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight, 20, 4, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.3)'; for (let i = 20; i < canvas.width; i += 60) { const waveHeight = Math.sin(time * 1.5 + i * 0.008) * 5; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight + 15, 15, 3, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.2)'; for (let i = 10; i < canvas.width; i += 80) { const waveHeight = Math.sin(time * 2 + i * 0.012) * 3; ctx.beginPath(); ctx.ellipse(i, waterLevel + waveHeight + 25, 10, 2, 0, 0, 2 * Math.PI); ctx.fill(); } ctx.fillStyle = 'rgba(255, 255, 255, 0.1)'; for (let i = 0; i < canvas.width; i += 100) { const reflectionHeight = Math.sin(time * 0.5 + i * 0.005) * 12; ctx.beginPath(); ctx.ellipse(i + 50, waterLevel + reflectionHeight + 40, 30, 8, 0, 0, 2 * Math.PI); ctx.fill(); } }
+        function animatePadsMovement(offsetToMove) { const moveDuration = 300; const startTime = Date.now(); const startPositions = pads.map(pad => pad.x); const centerX = canvas.width / 2; const frogStartX = frog.x; function movePads() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / moveDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; pads.forEach((pad, index) => { pad.x = startPositions[index] - (offsetToMove * easedProgress); }); frog.x = frogStartX - (offsetToMove * easedProgress); if (progress >= 1) { frog.x = centerX; } if (progress < 1) { requestAnimationFrame(movePads); } } movePads(); }
+        function animatePadsMovementForReturn(offsetToMove) { const moveDuration = 300; const startTime = Date.now(); const startPositions = pads.map(pad => pad.x); function movePads() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / moveDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; pads.forEach((pad, index) => { pad.x = startPositions[index] - (offsetToMove * easedProgress); }); if (progress >= 1) { animateFrogReturn(); } if (progress < 1) { requestAnimationFrame(movePads); } } movePads(); }
+        function animateFrogReturn() { const returnDuration = 400; const startTime = Date.now(); const startY = frog.y; const startX = frog.x; const targetY = canvas.height - 200; const targetX = canvas.width / 2; function returnFrog() { const elapsed = Date.now() - startTime; const progress = Math.min(elapsed / returnDuration, 1); const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; frog.y = startY + (targetY - startY) * easedProgress; frog.x = startX + (targetX - startX) * easedProgress; if (progress >= 1) { frog.onPad = true; frog.x = targetX; frog.y = targetY; if (gameState.failedJumps >= gameState.maxFailures) { endGame(false); } } else { requestAnimationFrame(returnFrog); } } returnFrog(); }
 
-        function saveGameSession() {
-            if (!currentPlayerName) return;
+        // --- LÓGICA DE MOVIMIENTO Y ESTADO DEL JUEGO (Sin cambios) ---
+        function triggerJumpAnimation(isSuccess) { if (frog.jumping || gameState.gameOver) return; frog.jumping = true; frog.onPad = false; const targetX = isSuccess ? pads[frog.currentPadIndex + 1].x : frog.x + (pads[frog.currentPadIndex + 1].x - frog.x) * 0.7; const jumpDuration = isSuccess ? 600 : 800; const startTime = Date.now(); const waterLevel = canvas.height - 100; const startX = frog.x; function animateJump() { const elapsed = Date.now() - startTime; const progress = elapsed / jumpDuration; if (progress >= 1) { frog.jumping = false; if (isSuccess) { frog.currentPadIndex++; frog.onPad = true; frog.jumpHeight = 0; const offsetToCenter = targetX - canvas.width / 2; animatePadsMovement(offsetToCenter); if (gameState.successJumps >= gameState.winCondition) { setTimeout(() => endGame(true), 400); } } else { frog.jumpHeight = 0; frog.y = waterLevel + 50; setTimeout(() => { const offsetToCenter = pads[frog.currentPadIndex].x - canvas.width / 2; animatePadsMovementForReturn(offsetToCenter); }, 1000); } } else { const easedProgress = -Math.cos(progress * Math.PI) / 2 + 0.5; frog.x = startX + (targetX - startX) * easedProgress; if (isSuccess) { frog.jumpHeight = Math.sin(progress * Math.PI) * 120; } else { if (progress < 0.6) { frog.jumpHeight = Math.sin(progress / 0.6 * Math.PI) * 60; } else { const fallProgress = (progress - 0.6) / 0.4; frog.jumpHeight = 0; frog.y = canvas.height - 200 + (waterLevel - canvas.height + 250) * fallProgress; } } requestAnimationFrame(animateJump); } } animateJump(); }
+        function updateUI() { if (!currentPlayerName) return; document.getElementById('playerName').textContent = currentPlayerName; document.getElementById('highScore').textContent = gameState.highScore; document.getElementById('successJumps').textContent = gameState.successJumps; document.getElementById('failedJumps').textContent = gameState.failedJumps; }
+        function endGame(victory) { gameState.gameOver = true; gameState.victory = victory; saveGameSession(); clearTimeout(jumpWindowTimer); clearTimeout(nextJumpPromptTimer); jumpPrompt.style.display = 'none'; failPrompt.style.display = 'none'; const gameOverDiv = document.getElementById('gameOver'); const gameOverText = document.getElementById('gameOverText'); if (victory) { gameOverText.innerHTML = `¡VICTORIA!<br>Saltos exitosos: ${gameState.successJumps}`; } else { gameOverText.innerHTML = `¡GAME OVER!<br>Saltos exitosos: ${gameState.successJumps}`; } if (gameState.successJumps > gameState.highScore) { gameOverText.innerHTML += `<br><span style="color: #FFD700;">¡Nuevo Récord!</span>`; } gameOverDiv.style.display = 'block'; }
+        function resetGame() { loadPlayerProfile(currentPlayerName); gameState = { ...gameState, successJumps: 0, totalJumps: 0, failedJumps: 0, gameOver: false, victory: false }; frog = { x: canvas.width / 2, y: canvas.height - 200, width: 40, height: 30, jumping: false, jumpHeight: 0, onPad: true, currentPadIndex: 0 }; initPads(); document.getElementById('gameOver').style.display = 'none'; updateUI(); }
 
-            // 1. Guardar la sesión actual en el historial
-            const historyString = localStorage.getItem(SESSION_HISTORY_KEY);
-            let history = historyString ? JSON.parse(historyString) : [];
-            const session = {
-                playerName: currentPlayerName,
-                date: new Date().toISOString(),
-                score: gameState.successJumps,
-                failures: gameState.failedJumps
-            };
-            history.push(session);
-            localStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(history));
+        // --- LÓGICA DE JUGADOR Y GUARDADO DE SESIONES (Sin cambios) ---
+        function loadPlayerProfile(playerName) { const profilesString = localStorage.getItem(PLAYER_PROFILES_KEY); let profiles = profilesString ? JSON.parse(profilesString) : {}; if (!profiles[playerName]) { profiles[playerName] = { highScore: 0 }; } gameState.highScore = profiles[playerName].highScore; }
+        function saveGameSession() { if (!currentPlayerName) return; const historyString = localStorage.getItem(SESSION_HISTORY_KEY); let history = historyString ? JSON.parse(historyString) : []; const session = { playerName: currentPlayerName, date: new Date().toISOString(), score: gameState.successJumps, failures: gameState.failedJumps }; history.push(session); localStorage.setItem(SESSION_HISTORY_KEY, JSON.stringify(history)); const profilesString = localStorage.getItem(PLAYER_PROFILES_KEY); let profiles = profilesString ? JSON.parse(profilesString) : {}; if (!profiles[currentPlayerName]) { profiles[currentPlayerName] = { highScore: 0 }; } profiles[currentPlayerName].highScore = Math.max(profiles[currentPlayerName].highScore, gameState.successJumps); localStorage.setItem(PLAYER_PROFILES_KEY, JSON.stringify(profiles)); }
 
-            // 2. Actualizar el récord (high score) del jugador si es necesario
-            const profilesString = localStorage.getItem(PLAYER_PROFILES_KEY);
-            let profiles = profilesString ? JSON.parse(profilesString) : {};
-            if (!profiles[currentPlayerName]) {
-                profiles[currentPlayerName] = { highScore: 0 };
-            }
-            profiles[currentPlayerName].highScore = Math.max(profiles[currentPlayerName].highScore, gameState.successJumps);
-            localStorage.setItem(PLAYER_PROFILES_KEY, JSON.stringify(profiles));
-        }
+        // --- LÓGICA DE CONEXIÓN Y JUEGO CRONOMETRADO ---
+        const connectionStatus = document.getElementById('connectionStatus');
+        const sensorDisplay = document.getElementById('sensorDisplay');
+        const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+        const CHARACTERISTIC_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
 
-        function endGame(victory) {
-            gameState.gameOver = true;
-            gameState.victory = victory;
-            saveGameSession(); // Guardar el progreso y la sesión al final del juego
-            
-            const gameOverDiv = document.getElementById('gameOver');
-            const gameOverText = document.getElementById('gameOverText');
-            if (victory) { gameOverText.innerHTML = `¡VICTORIA!<br>Saltos exitosos: ${gameState.successJumps}`; }
-            else { gameOverText.innerHTML = `¡GAME OVER!<br>Saltos exitosos: ${gameState.successJumps}`; }
-            if (gameState.successJumps > gameState.highScore) { gameOverText.innerHTML += `<br><span style="color: #FFD700;">¡Nuevo Récord!</span>`; }
-            gameOverDiv.style.display = 'block';
-        }
+        // --- CAMBIO: Array con los mensajes de fallo ---
+        const failMessages = [
+            "¡El próximo salto será mejor!",
+            "¡Rana con sueño es cartera!",
+            "¡Esa rana no se moverá sola!",
+            "¡Al otro lago los vagos!"
+        ];
 
-        function resetGame() {
-            // Cargar de nuevo el high score del jugador actual
-            loadPlayerProfile(currentPlayerName);
-            // Resetear estado del juego, manteniendo el high score
-            gameState = { ...gameState, successJumps: 0, totalJumps: 0, failedJumps: 0, gameOver: false, victory: false };
-            frog = { x: canvas.width / 2, y: canvas.height - 200, width: 40, height: 30, jumping: false, jumpHeight: 0, jumpSpeed: 0, onPad: true, currentPadIndex: 0 };
-            initPads();
-            document.getElementById('gameOver').style.display = 'none';
+        let isJumpWindowActive = false;
+        let jumpWindowTimer = null;
+        let nextJumpPromptTimer = null;
+        let lastSensor1UpTime = 0;
+        let lastSensor2UpTime = 0;
+        const JUMP_WINDOW_MS = 600;
+
+        function failJumpByTimeout() {
+            if (gameState.gameOver || !isJumpWindowActive) return;
+            isJumpWindowActive = false;
+            jumpPrompt.style.display = 'none';
+
+            // --- CAMBIO: Elegir y mostrar un mensaje aleatorio ---
+            const randomIndex = Math.floor(Math.random() * failMessages.length);
+            failPrompt.textContent = failMessages[randomIndex];
+            failPrompt.style.display = 'block';
+            setTimeout(() => { failPrompt.style.display = 'none'; }, 1500);
+
+            gameState.failedJumps++;
             updateUI();
+            triggerJumpAnimation(false);
+
+            setTimeout(() => {
+                if (!gameState.gameOver) { promptNextJump(); }
+            }, 2000);
         }
 
-        function updateUI() {
-            if (!currentPlayerName) return;
-            document.getElementById('playerName').textContent = currentPlayerName;
-            document.getElementById('highScore').textContent = gameState.highScore;
-            document.getElementById('successJumps').textContent = gameState.successJumps;
-            document.getElementById('failedJumps').textContent = gameState.failedJumps;
+        function promptNextJump() {
+            if (gameState.gameOver) return;
+            const randomDelay = 2000 + Math.random() * 2000;
+            nextJumpPromptTimer = setTimeout(() => {
+                sensorDisplay.textContent = "¡Prepárate!";
+                jumpPrompt.style.display = 'block';
+                isJumpWindowActive = true;
+                jumpWindowTimer = setTimeout(failJumpByTimeout, 3000);
+            }, randomDelay);
         }
 
-        // --- LÓGICA DE PANTALLAS (LOGIN, JUEGO, HISTORIAL) ---
-        const loginScreen = document.getElementById('loginScreen');
-        const gameContainer = document.getElementById('gameContainer');
-        const historyScreen = document.getElementById('historyScreen');
-        const playButton = document.getElementById('playButton');
-        const playerNameInput = document.getElementById('playerNameInput');
-        const logoutButton = document.getElementById('logoutButton');
-        const historyButton = document.getElementById('historyButton');
-        const closeHistoryButton = document.getElementById('closeHistoryButton');
+        function triggerCombinedJump() {
+            if (!isJumpWindowActive || gameState.gameOver) return;
+            clearTimeout(jumpWindowTimer);
+            isJumpWindowActive = false;
 
-        playButton.addEventListener('click', () => {
-            const name = playerNameInput.value.trim();
-            if (name) {
-                currentPlayerName = name;
-                resetGame();
-                loginScreen.style.display = 'none';
-                gameContainer.style.display = 'block';
-            } else {
-                alert('Por favor, introduce un nombre.');
+            sensorDisplay.textContent = '¡Zarpado!';
+            jumpPrompt.style.display = 'none';
+
+            gameState.successJumps++;
+            updateUI();
+            triggerJumpAnimation(true);
+
+            lastSensor1UpTime = 0;
+            lastSensor2UpTime = 0;
+
+            if (!gameState.gameOver) { promptNextJump(); }
+        }
+
+        function handleSensorNotification(event) {
+            if (gameState.gameOver) return;
+            const value = event.target.value;
+            const sensorId = value.getUint8(0);
+            const durationCode = value.getUint8(1);
+            const directionCode = value.getUint8(2);
+            //if (durationCode !== 3 || directionCode !== 1) return;
+            if (durationCode !== 3) return;
+
+            const now = Date.now();
+            if (sensorId === 1) {
+                lastSensor1UpTime = now;
+                if (now - lastSensor2UpTime < JUMP_WINDOW_MS) triggerCombinedJump();
+            } else if (sensorId === 2) {
+                lastSensor2UpTime = now;
+                if (now - lastSensor1UpTime < JUMP_WINDOW_MS) triggerCombinedJump();
             }
+        }
+
+        // --- SETUP INICIAL Y EVENT LISTENERS (Sin cambios) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginScreen = document.getElementById('loginScreen');
+            const gameContainer = document.getElementById('gameContainer');
+            const historyScreen = document.getElementById('historyScreen');
+            const playButton = document.getElementById('playButton');
+            const playerNameInput = document.getElementById('playerNameInput');
+            const logoutButton = document.getElementById('logoutButton');
+            const historyButton = document.getElementById('historyButton');
+            const closeHistoryButton = document.getElementById('closeHistoryButton');
+            const connectButton = document.getElementById('connectButton');
+
+            playButton.addEventListener('click', () => { const name = playerNameInput.value.trim(); if (name) { currentPlayerName = name; resetGame(); loginScreen.style.display = 'none'; gameContainer.style.display = 'block'; } else { alert('Por favor, introduce un nombre.'); } });
+            logoutButton.addEventListener('click', () => { clearTimeout(jumpWindowTimer); clearTimeout(nextJumpPromptTimer); isJumpWindowActive = false; jumpPrompt.style.display = 'none'; failPrompt.style.display = 'none'; currentPlayerName = null; gameContainer.style.display = 'none'; loginScreen.style.display = 'flex'; playerNameInput.value = ''; });
+            historyButton.addEventListener('click', () => { const historyString = localStorage.getItem(SESSION_HISTORY_KEY); const history = historyString ? JSON.parse(historyString) : []; const tableBody = document.getElementById('historyTableBody'); tableBody.innerHTML = ''; history.sort((a, b) => new Date(b.date) - new Date(a.date)); if (history.length === 0) { tableBody.innerHTML = '<tr><td colspan="4">No hay sesiones registradas.</td></tr>'; } else { history.forEach(session => { const row = document.createElement('tr'); const formattedDate = new Date(session.date).toLocaleString('es-ES'); row.innerHTML = `<td>${session.playerName}</td><td>${formattedDate}</td><td>${session.score}</td><td>${session.failures}</td>`; tableBody.appendChild(row); }); } historyScreen.style.display = 'flex'; });
+            closeHistoryButton.addEventListener('click', () => { historyScreen.style.display = 'none'; });
+
+            connectButton.addEventListener('click', async () => {
+                try {
+                    connectionStatus.textContent = "Buscando...";
+                    const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE_UUID] }] });
+                    connectionStatus.textContent = "Conectando...";
+                    const server = await device.gatt.connect();
+                    const service = await server.getPrimaryService(SERVICE_UUID);
+                    const characteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
+                    await characteristic.startNotifications();
+                    characteristic.addEventListener('characteristicvaluechanged', handleSensorNotification);
+                    connectionStatus.textContent = `¡Conectado: ${device.name}!`;
+                    connectButton.style.display = 'none';
+                    promptNextJump();
+                    device.addEventListener('gattserverdisconnected', () => {
+                        connectionStatus.textContent = "Controlador desconectado.";
+                        connectButton.style.display = 'block';
+                        clearTimeout(jumpWindowTimer);
+                        clearTimeout(nextJumpPromptTimer);
+                        jumpPrompt.style.display = 'none';
+                        failPrompt.style.display = 'none';
+                        isJumpWindowActive = false;
+                    });
+                } catch (error) {
+                    connectionStatus.textContent = `Error: ${error.message}`;
+                    connectButton.style.display = 'block';
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key && e.key.toLowerCase() === 'enter' && gameState.gameOver) {
+                    resetGame();
+                    if (document.getElementById('connectButton').style.display === 'none') {
+                        promptNextJump();
+                    }
+                }
+            });
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            initPads();
+            gameLoop();
         });
 
-        logoutButton.addEventListener('click', () => {
-            // No es necesario guardar aquí, ya que se guarda al final de cada juego.
-            currentPlayerName = null;
-            gameContainer.style.display = 'none';
-            loginScreen.style.display = 'flex';
-            playerNameInput.value = '';
-        });
-
-        historyButton.addEventListener('click', () => {
-            const historyString = localStorage.getItem(SESSION_HISTORY_KEY);
-            const history = historyString ? JSON.parse(historyString) : [];
-            const tableBody = document.getElementById('historyTableBody');
-            tableBody.innerHTML = ''; // Limpiar la tabla
-
-            // Ordenar por fecha, de más reciente a más antiguo
-            history.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-            if (history.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="4">No hay sesiones registradas.</td></tr>';
-            } else {
-                history.forEach(session => {
-                    const row = document.createElement('tr');
-                    const formattedDate = new Date(session.date).toLocaleString('es-ES');
-                    row.innerHTML = `
-                        <td>${session.playerName}</td>
-                        <td>${formattedDate}</td>
-                        <td>${session.score}</td>
-                        <td>${session.failures}</td>
-                    `;
-                    tableBody.appendChild(row);
-                });
-            }
-            historyScreen.style.display = 'flex';
-        });
-        
-        closeHistoryButton.addEventListener('click', () => {
-            historyScreen.style.display = 'none';
-        });
-
-        // --- LÓGICA DE CONEXIÓN ESP32 (sin cambios) ---
-        const connectButton = document.getElementById('connectButton'); /* ... resto de la lógica ... */
-        const connectionStatus = document.getElementById('connectionStatus'); const sensorDisplay = document.getElementById('sensorDisplay'); let jumpState = 'idle'; let peakHeights = { left: 0, right: 0 }; connectButton.addEventListener('click', async () => { if (!("serial" in navigator)) { connectionStatus.textContent = "Error: Web Serial no soportado."; return; } try { const port = await navigator.serial.requestPort(); connectionStatus.textContent = "Abriendo puerto..."; await port.open({ baudRate: 115200 }); connectionStatus.textContent = "¡Controlador Conectado!"; connectButton.style.display = 'none'; const textDecoder = new TextDecoderStream(); const readableStreamClosed = port.readable.pipeTo(textDecoder.writable); const reader = textDecoder.readable.getReader(); let lineBuffer = ''; while (true) { const { value, done } = await reader.read(); if (done) { reader.releaseLock(); break; } lineBuffer += value; let lines = lineBuffer.split('\n'); lineBuffer = lines.pop(); lines.forEach(line => { const parts = line.trim().split(','); if (parts.length !== 2) return; const leftHeight = parseInt(parts[0], 10); const rightHeight = parseInt(parts[1], 10); if (isNaN(leftHeight) || isNaN(rightHeight)) return; sensorDisplay.textContent = `L: ${leftHeight} | R: ${rightHeight}`; if (jumpState === 'idle') { if (leftHeight >= 20 || rightHeight >= 20) { jumpState = 'jumping'; peakHeights.left = leftHeight; peakHeights.right = rightHeight; } } else if (jumpState === 'jumping') { peakHeights.left = Math.max(peakHeights.left, leftHeight); peakHeights.right = Math.max(peakHeights.right, rightHeight); if (leftHeight < 20 && rightHeight < 20) { if (peakHeights.left >= 80 && peakHeights.right >= 80) { jump('high'); } else if (peakHeights.left >= 20 && peakHeights.right >= 20) { jump('medium'); } else { /* No hacer nada */ } jumpState = 'idle'; peakHeights = { left: 0, right: 0 }; } } }); } } catch (error) { connectionStatus.textContent = `Error: ${error.message}`; connectButton.style.display = 'block'; } });
-        document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'enter' && gameState.gameOver) { resetGame(); } });
-        function gameLoop() { ctx.clearRect(0, 0, canvas.width, canvas.height); drawWater(); drawPads(); drawFrog(); requestAnimationFrame(gameLoop); }
-        initPads(); gameLoop();
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawWater();
+            drawPads();
+            drawFrog();
+            requestAnimationFrame(gameLoop);
+        }
     </script>
 </body>
+
 </html>
